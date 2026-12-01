@@ -1,0 +1,26 @@
+# Core (numpy-side of the pipeline, metrics, sklearn baselines)
+numpy>=1.24
+scipy>=1.10
+pandas>=2.0
+scikit-learn>=1.3
+pyyaml>=6.0
+joblib>=1.3
+matplotlib>=3.7
+
+# Convex programs P1-P3, group DRO (R3)
+cvxpy>=1.5
+clarabel>=0.7
+
+# Feature extraction
+opensmile>=2.5          # eGeMAPS / GeMAPS / ComParE functionals
+opencv-python>=4.8      # video decoding, blur / sharpness
+mediapipe>=0.10.14      # face landmarks + 52 blendshapes
+pyarrow>=14             # optional: parquet caches (falls back to csv.gz)
+
+# Deep learning approach (P4)
+torch>=2.2
+torchvision>=0.17
+transformers>=4.40
+
+# Tests
+pytest>=8

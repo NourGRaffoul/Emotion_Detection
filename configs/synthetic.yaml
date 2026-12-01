@@ -1,0 +1,12 @@
+# Synthetic smoke-test configuration: same pipeline, fake data written by
+# scripts/make_synthetic.py in exactly the on-disk format of the real extraction.
+_base: default.yaml
+
+paths:
+  interim: data/synthetic/interim
+  features: data/synthetic/features
+  results: results/synthetic
+
+p1:
+  lambdas: [1.0e-3, 1.0e-2]
+  cv_folds: 3

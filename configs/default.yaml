@@ -1,0 +1,143 @@
+# =============================================================================
+# Default configuration. Symbols in comments refer to the proposal (Sec. 5).
+# Relative paths are resolved against the project root.
+# Override from the command line with  --set p3.rho=0.8 --set seed=1
+# =============================================================================
+seed: 0
+
+paths:
+  cremad_root: data/raw/CREMA-D          # AudioWAV/, VideoFlash/, VideoDemographics.csv
+  elderreact_root: data/raw/ElderReact   # see README (layout assumptions)
+  interim: data/interim                  # indexes, split/condition assignments
+  features: data/features                # extracted features + quality tables
+  crops: data/crops                      # face crops for the DL pipeline (npz per clip)
+  results: results
+  face_landmarker_model: models/face_landmarker.task
+  emb: data/emb                          # frozen-encoder embeddings for P4 (scripts/12)
+
+labels:
+  # K: order matters. The LAST class is the reference class (c_K = 0 in P3).
+  classes: [anger, disgust, fear, happiness, sadness, neutral]
+  # D subset K: classes that trigger a caregiver alarm.
+  distress: [anger, fear, sadness]
+  # Binary maps used only for R1 (Eyben et al. Table 1, EMO-DB row, applied to CREMA-D).
+  arousal_high: [anger, fear, happiness]
+  valence_negative: [anger, disgust, fear, sadness]
+
+cremad:
+  exclude_clips: [1076_MTI_SAD_XX]       # known empty / corrupt audio in the release
+  use_perceived_labels: false            # true -> processedResults/summaryTable.csv MultiModalVote
+
+splits:
+  # Speaker-independent: every actor is in exactly one split.
+  #   train -> P1 (and DL training)
+  #   cal   -> P2 temperature + P3 fusion weights (and DL early stopping / temperature)
+  #   test  -> all reported numbers
+  fractions: {train: 0.6, cal: 0.2, test: 0.2}
+  stratify_by: [age_band, sex]
+  age_band_edges: [40, 50]               # -> "<40", "40-49", ">=50"
+
+conditions:
+  # Simulated acquisition condition, drawn once per clip (deterministic given seed).
+  probs:
+    clean: 0.40
+    audio_noisy: 0.20
+    video_degraded: 0.20
+    audio_missing: 0.10
+    video_missing: 0.10
+  audio:
+    snr_db: [-5.0, 15.0]                 # uniform range for audio_noisy
+    noise_types: [white, pink, babble]
+    babble_talkers: 4
+  video:
+    kinds: [blur, occlusion, dark]
+    blur_sigma: [2.0, 8.0]
+    occlusion_frac: [0.3, 0.7]           # fraction of face box (from the bottom: mask-like)
+    dark_gamma: [1.8, 3.5]
+  groups_by: [age_band, condition]       # G = age band x acquisition condition
+
+features:
+  audio_sets: [eGeMAPSv02]               # add GeMAPSv01b, ComParE_2016 for R1 (clean only)
+  p1_audio_set: eGeMAPSv02
+  sample_rate: 16000
+  video:
+    n_frames: 8                          # uniformly sampled frames per clip
+    crop_size: 112                       # face crops saved for the DL model
+    crop_margin: 0.25
+    save_crops: true
+
+quality:
+  # Fixed (data-independent) maps into [0,1] so constraints (b)-(c) hold for all q in [0,1]^d.
+  audio:
+    snr_db_range: [0.0, 40.0]            # blind SNR estimate -> [0,1]
+    frame_ms: 25
+    hop_ms: 10
+  video:
+    log10_lapvar_range: [0.5, 3.0]       # sharpness of the face crop -> [0,1]
+    flat_block_std: 0.5                  # an 8x8 block with std below this (gray levels) is textureless
+    flat_frac_zero: 0.5                  # texture_q = 0 once this share of the face is textureless
+
+p1:
+  backend: cvxpy                         # cvxpy | sklearn | scipy (same objective, eq. (1))
+  solver: CLARABEL
+  lambdas: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1]
+  cv_folds: 5                            # grouped by actor, on the train split
+  select_metric: uar                     # uar | nll
+  class_weight: balanced                 # balanced | none
+  train_variant: cond                    # cond (assigned condition) | clean
+
+p2:
+  backend: cvxpy                         # cvxpy | scipy
+  solver: CLARABEL
+  ece_bins: 15
+
+p3:
+  rho: 0.5                               # robustness level
+  C_adj: 1.0                             # group-size adjustment C / sqrt(N_g) (0 -> plain group DRO)
+  eta: 1.0                               # miss penalty
+  alpha: 0.25                            # false-alarm (surrogate) budget; null disables (d)
+  gamma: 1.0                             # ridge towards product rule theta°
+  gamma_select:                          # replaces gamma by actor-grouped CV on the cal split
+    enabled: true
+    grid: [0.001, 0.01, 0.1, 1.0]
+    folds: 5
+    metric: nll                          # nll | uar
+  w_bar: 3.0                             # weight cap
+  use_quality: true                      # false -> slopes fixed to 0 (fixed-weight pooling)
+  solver: CLARABEL
+  sweep:
+    rho: [0.0, 0.25, 0.5, 0.75, 1.0]
+    alpha: [0.05, 0.1, 0.15, 0.25, 0.4]
+    gamma: [0.001, 0.01, 0.1, 1.0]           # ridge towards the product rule
+
+r1:
+  svm_C: [1.0e-4, 1.0e-3, 2.5e-3, 1.0e-2, 0.1, 1.0]
+  per_speaker_standardisation: true      # as in Eyben et al.
+  upsample: true                         # instance up-sampling to balance training folds
+  n_folds: 10                            # grouped by actor (91 actors -> ~LOSO-lite)
+
+r3:
+  lambdas: [1.0e-4, 1.0e-3, 1.0e-2, 1.0e-1, 1.0]
+  modality: a
+
+dl:
+  audio_encoder: microsoft/wavlm-base-plus   # or facebook/wav2vec2-base
+  d_model: 256
+  n_heads: 4
+  n_fusion_layers: 2
+  dropout: 0.1
+  modality_dropout: {a: 0.15, v: 0.15}       # omega_m in P4 (never both)
+  max_audio_sec: 5.0
+  emb:                                       # P4 on pre-computed frozen embeddings (scripts 12-13)
+    audio_token_hz: 5                        # WavLM frames (50 Hz) average-pooled to 5 tokens/s
+    video_size: 224                          # face crops upsampled for ResNet-50
+    epochs: 40
+    batch_size: 64
+    lr: 1.0e-3
+    weight_decay: 1.0e-2
+    warmup_frac: 0.05
+    patience: 6                              # early stopping on cal UAR
+
+elderreact:
+  emotions: [anger, disgust, fear, happiness, sadness, surprise]
+  label_threshold: 0.5                       # if labels are not already binary

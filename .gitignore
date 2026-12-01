@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.egg-info/
+.pytest_cache/
+.venv/
+
+# data and outputs are never committed
+data/
+results/
+models/
+*.task
+*.pt
+*.ckpt
+*.zip
+.DS_Store
