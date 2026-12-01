@@ -1,0 +1,23 @@
+[
+  {
+    "feature_set": "eGeMAPSv02",
+    "task": "arousal",
+    "best_C": 1.0,
+    "best_uar": 0.7799948010505464,
+    "mean_uar_C>=0.0025": 0.7762524809224869
+  },
+  {
+    "feature_set": "eGeMAPSv02",
+    "task": "categories",
+    "best_C": 1.0,
+    "best_uar": 0.5225472951630267,
+    "mean_uar_C>=0.0025": 0.5118290911490763
+  },
+  {
+    "feature_set": "eGeMAPSv02",
+    "task": "valence",
+    "best_C": 1.0,
+    "best_uar": 0.6868072690538085,
+    "mean_uar_C>=0.0025": 0.681376407780129
+  }
+]

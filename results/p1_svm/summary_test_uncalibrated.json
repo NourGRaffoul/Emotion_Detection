@@ -1,0 +1,110 @@
+{
+  "a": {
+    "n": 1250,
+    "uar": 0.32942377114350907,
+    "acc": 0.3352,
+    "nll": 1.5408763732008626,
+    "ece": 0.04642175323025346,
+    "brier": 0.7381569688282288,
+    "worst_group_acc": 0.1702127659574468,
+    "worst_group": ">=50|audio_noisy",
+    "worst_group_n": 47,
+    "group_acc": {
+      "40-49|audio_noisy": 0.391304347826087,
+      "40-49|clean": 0.39,
+      "40-49|video_degraded": 0.3181818181818182,
+      "40-49|video_missing": 0.21875,
+      "<40|audio_noisy": 0.35467980295566504,
+      "<40|clean": 0.3400576368876081,
+      "<40|video_degraded": 0.30246913580246915,
+      "<40|video_missing": 0.30434782608695654,
+      ">=50|audio_noisy": 0.1702127659574468,
+      ">=50|clean": 0.37037037037037035,
+      ">=50|video_degraded": 0.37254901960784315,
+      ">=50|video_missing": 0.3888888888888889
+    },
+    "group_n": {
+      "40-49|audio_noisy": 46,
+      "40-49|clean": 100,
+      "40-49|video_degraded": 44,
+      "40-49|video_missing": 32,
+      "<40|audio_noisy": 203,
+      "<40|clean": 347,
+      "<40|video_degraded": 162,
+      "<40|video_missing": 92,
+      ">=50|audio_noisy": 47,
+      ">=50|clean": 108,
+      ">=50|video_degraded": 51,
+      ">=50|video_missing": 18
+    },
+    "worst_age_band_acc": 0.33035714285714285,
+    "worst_age_band": ">=50",
+    "age_band_acc": {
+      "40-49": 0.35135135135135137,
+      "<40": 0.332089552238806,
+      ">=50": 0.33035714285714285
+    },
+    "worst_condition_acc": 0.29577464788732394,
+    "worst_condition": "video_missing",
+    "condition_acc": {
+      "audio_noisy": 0.3310810810810811,
+      "clean": 0.35495495495495494,
+      "video_degraded": 0.31906614785992216,
+      "video_missing": 0.29577464788732394
+    }
+  },
+  "v": {
+    "n": 1244,
+    "uar": 0.4696420665872924,
+    "acc": 0.4742765273311897,
+    "nll": 1.3885768819461612,
+    "ece": 0.046697054507882196,
+    "brier": 0.6586783792408738,
+    "worst_group_acc": 0.3333333333333333,
+    "worst_group": "40-49|audio_missing",
+    "worst_group_n": 18,
+    "group_acc": {
+      "40-49|audio_missing": 0.3333333333333333,
+      "40-49|audio_noisy": 0.5652173913043478,
+      "40-49|clean": 0.58,
+      "40-49|video_degraded": 0.4090909090909091,
+      "<40|audio_missing": 0.4897959183673469,
+      "<40|audio_noisy": 0.5467980295566502,
+      "<40|clean": 0.5043227665706052,
+      "<40|video_degraded": 0.4,
+      ">=50|audio_missing": 0.36363636363636365,
+      ">=50|audio_noisy": 0.3617021276595745,
+      ">=50|clean": 0.37962962962962965,
+      ">=50|video_degraded": 0.35294117647058826
+    },
+    "group_n": {
+      "40-49|audio_missing": 18,
+      "40-49|audio_noisy": 46,
+      "40-49|clean": 100,
+      "40-49|video_degraded": 44,
+      "<40|audio_missing": 98,
+      "<40|audio_noisy": 203,
+      "<40|clean": 347,
+      "<40|video_degraded": 160,
+      ">=50|audio_missing": 22,
+      ">=50|audio_noisy": 47,
+      ">=50|clean": 108,
+      ">=50|video_degraded": 51
+    },
+    "worst_age_band_acc": 0.3684210526315789,
+    "worst_age_band": ">=50",
+    "age_band_acc": {
+      "40-49": 0.5192307692307693,
+      "<40": 0.49257425742574257,
+      ">=50": 0.3684210526315789
+    },
+    "worst_condition_acc": 0.39215686274509803,
+    "worst_condition": "video_degraded",
+    "condition_acc": {
+      "audio_missing": 0.4492753623188406,
+      "audio_noisy": 0.5202702702702703,
+      "clean": 0.4936936936936937,
+      "video_degraded": 0.39215686274509803
+    }
+  }
+}

@@ -1,0 +1,254 @@
+[
+  {
+    "view": "audio",
+    "model": "svm",
+    "emotion": "anger",
+    "f1": 0.3448275862068966,
+    "auc": 0.545268858065742
+  },
+  {
+    "view": "audio",
+    "model": "svm",
+    "emotion": "disgust",
+    "f1": 0.3393939393939394,
+    "auc": 0.6353585112205802
+  },
+  {
+    "view": "audio",
+    "model": "svm",
+    "emotion": "fear",
+    "f1": 0.20967741935483872,
+    "auc": 0.6105789697743721
+  },
+  {
+    "view": "audio",
+    "model": "svm",
+    "emotion": "happiness",
+    "f1": 0.5502958579881657,
+    "auc": 0.6201919979382772
+  },
+  {
+    "view": "audio",
+    "model": "svm",
+    "emotion": "sadness",
+    "f1": 0.33816425120772947,
+    "auc": 0.5992503431527822
+  },
+  {
+    "view": "audio",
+    "model": "svm",
+    "emotion": "surprise",
+    "f1": 0.5150214592274678,
+    "auc": 0.6713451125676831
+  },
+  {
+    "view": "audio",
+    "model": "gbt",
+    "emotion": "anger",
+    "f1": 0.20359281437125748,
+    "auc": 0.463898916967509
+  },
+  {
+    "view": "audio",
+    "model": "gbt",
+    "emotion": "disgust",
+    "f1": 0.4027777777777778,
+    "auc": 0.6379310344827587
+  },
+  {
+    "view": "audio",
+    "model": "gbt",
+    "emotion": "fear",
+    "f1": 0.21739130434782608,
+    "auc": 0.6199446573009791
+  },
+  {
+    "view": "audio",
+    "model": "gbt",
+    "emotion": "happiness",
+    "f1": 0.6111111111111112,
+    "auc": 0.6293731074028734
+  },
+  {
+    "view": "audio",
+    "model": "gbt",
+    "emotion": "sadness",
+    "f1": 0.29411764705882354,
+    "auc": 0.6012036743744061
+  },
+  {
+    "view": "audio",
+    "model": "gbt",
+    "emotion": "surprise",
+    "f1": 0.4523809523809524,
+    "auc": 0.6323026503277287
+  },
+  {
+    "view": "video",
+    "model": "svm",
+    "emotion": "anger",
+    "f1": 0.36363636363636365,
+    "auc": 0.5821299638989169
+  },
+  {
+    "view": "video",
+    "model": "svm",
+    "emotion": "disgust",
+    "f1": 0.30578512396694213,
+    "auc": 0.5175150519978107
+  },
+  {
+    "view": "video",
+    "model": "svm",
+    "emotion": "fear",
+    "f1": 0.174496644295302,
+    "auc": 0.5855683269476374
+  },
+  {
+    "view": "video",
+    "model": "svm",
+    "emotion": "happiness",
+    "f1": 0.6432748538011696,
+    "auc": 0.725243218864764
+  },
+  {
+    "view": "video",
+    "model": "svm",
+    "emotion": "sadness",
+    "f1": 0.3735408560311284,
+    "auc": 0.6529933481152994
+  },
+  {
+    "view": "video",
+    "model": "svm",
+    "emotion": "surprise",
+    "f1": 0.46153846153846156,
+    "auc": 0.555215161014534
+  },
+  {
+    "view": "video",
+    "model": "gbt",
+    "emotion": "anger",
+    "f1": 0.30057803468208094,
+    "auc": 0.6071157134714041
+  },
+  {
+    "view": "video",
+    "model": "gbt",
+    "emotion": "disgust",
+    "f1": 0.18666666666666668,
+    "auc": 0.46628352490421454
+  },
+  {
+    "view": "video",
+    "model": "gbt",
+    "emotion": "fear",
+    "f1": 0.19753086419753085,
+    "auc": 0.6254789272030652
+  },
+  {
+    "view": "video",
+    "model": "gbt",
+    "emotion": "happiness",
+    "f1": 0.655367231638418,
+    "auc": 0.6889697828748147
+  },
+  {
+    "view": "video",
+    "model": "gbt",
+    "emotion": "sadness",
+    "f1": 0.2967741935483871,
+    "auc": 0.6230070742265864
+  },
+  {
+    "view": "video",
+    "model": "gbt",
+    "emotion": "surprise",
+    "f1": 0.3865546218487395,
+    "auc": 0.5774437161584497
+  },
+  {
+    "view": "audio+video",
+    "model": "svm",
+    "emotion": "anger",
+    "f1": 0.3669064748201439,
+    "auc": 0.583269998099943
+  },
+  {
+    "view": "audio+video",
+    "model": "svm",
+    "emotion": "disgust",
+    "f1": 0.30456852791878175,
+    "auc": 0.5825396825396825
+  },
+  {
+    "view": "audio+video",
+    "model": "svm",
+    "emotion": "fear",
+    "f1": 0.2,
+    "auc": 0.5776926351638996
+  },
+  {
+    "view": "audio+video",
+    "model": "svm",
+    "emotion": "happiness",
+    "f1": 0.662613981762918,
+    "auc": 0.7385799884028091
+  },
+  {
+    "view": "audio+video",
+    "model": "svm",
+    "emotion": "sadness",
+    "f1": 0.35738831615120276,
+    "auc": 0.6722626966529406
+  },
+  {
+    "view": "audio+video",
+    "model": "svm",
+    "emotion": "surprise",
+    "f1": 0.4796747967479675,
+    "auc": 0.6785052721573098
+  },
+  {
+    "view": "audio+video",
+    "model": "gbt",
+    "emotion": "anger",
+    "f1": 0.327683615819209,
+    "auc": 0.572012160364811
+  },
+  {
+    "view": "audio+video",
+    "model": "gbt",
+    "emotion": "disgust",
+    "f1": 0.29545454545454547,
+    "auc": 0.58440065681445
+  },
+  {
+    "view": "audio+video",
+    "model": "gbt",
+    "emotion": "fear",
+    "f1": 0.14035087719298245,
+    "auc": 0.6418688803746275
+  },
+  {
+    "view": "audio+video",
+    "model": "gbt",
+    "emotion": "happiness",
+    "f1": 0.6567164179104478,
+    "auc": 0.7370014818632822
+  },
+  {
+    "view": "audio+video",
+    "model": "gbt",
+    "emotion": "sadness",
+    "f1": 0.22807017543859648,
+    "auc": 0.6338295850490973
+  },
+  {
+    "view": "audio+video",
+    "model": "gbt",
+    "emotion": "surprise",
+    "f1": 0.5042735042735043,
+    "auc": 0.6563123396979196
+  }
+]

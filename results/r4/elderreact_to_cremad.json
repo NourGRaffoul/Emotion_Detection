@@ -1,0 +1,188 @@
+{
+  "sanity_test_auc": {
+    "anger": 0.5755747672430174,
+    "disgust": 0.6330596606458675,
+    "fear": 0.6114303959131545,
+    "happiness": 0.7661555312157722,
+    "sadness": 0.6767500791891036,
+    "distress": 0.6681201550387597
+  },
+  "dev": [
+    {
+      "modality": "a",
+      "emotion": "anger",
+      "C": 0.01,
+      "beta": 0.8022361223526467,
+      "dev_auc": 0.6069222851260937
+    },
+    {
+      "modality": "a",
+      "emotion": "disgust",
+      "C": 0.01,
+      "beta": 0.7436243797535707,
+      "dev_auc": 0.6120908077429816
+    },
+    {
+      "modality": "a",
+      "emotion": "fear",
+      "C": 0.01,
+      "beta": 0.7730407317962515,
+      "dev_auc": 0.663779370768618
+    },
+    {
+      "modality": "a",
+      "emotion": "happiness",
+      "C": 0.01,
+      "beta": 0.7299872430081967,
+      "dev_auc": 0.6585521885521886
+    },
+    {
+      "modality": "a",
+      "emotion": "sadness",
+      "C": 0.001,
+      "beta": 0.6006953323046412,
+      "dev_auc": 0.5374537943031094
+    },
+    {
+      "modality": "v",
+      "emotion": "anger",
+      "C": 0.01,
+      "beta": 0.7585765496552926,
+      "dev_auc": 0.6500347101700799
+    },
+    {
+      "modality": "v",
+      "emotion": "disgust",
+      "C": 0.001,
+      "beta": 0.1301545154514154,
+      "dev_auc": 0.5124332570556827
+    },
+    {
+      "modality": "v",
+      "emotion": "fear",
+      "C": 0.001,
+      "beta": 1.0604144468486334,
+      "dev_auc": 0.6512533706181963
+    },
+    {
+      "modality": "v",
+      "emotion": "happiness",
+      "C": 0.01,
+      "beta": 1.6228813242829745,
+      "dev_auc": 0.837652645861601
+    },
+    {
+      "modality": "v",
+      "emotion": "sadness",
+      "C": 0.001,
+      "beta": 1.5361984403143774,
+      "dev_auc": 0.627884143348061
+    }
+  ],
+  "all_clips": [
+    {
+      "model": "ElderReact model (source stats)",
+      "age band": "all",
+      "clips": 7441,
+      "actors": 91,
+      "anger": 0.565,
+      "disgust": 0.584,
+      "fear": 0.654,
+      "happiness": 0.898,
+      "sadness": 0.679,
+      "mean AUC (5 emotions)": "0.676 [0.665, 0.686]",
+      "distress AUC": "0.628 [0.612, 0.644]"
+    },
+    {
+      "model": "ElderReact model (source stats)",
+      "age band": "<40",
+      "clips": 4659,
+      "actors": 57,
+      "anger": 0.55,
+      "disgust": 0.591,
+      "fear": 0.648,
+      "happiness": 0.909,
+      "sadness": 0.709,
+      "mean AUC (5 emotions)": "0.681 [0.670, 0.693]",
+      "distress AUC": "0.639 [0.620, 0.659]"
+    },
+    {
+      "model": "ElderReact model (source stats)",
+      "age band": "40-49",
+      "clips": 1306,
+      "actors": 16,
+      "anger": 0.583,
+      "disgust": 0.539,
+      "fear": 0.674,
+      "happiness": 0.892,
+      "sadness": 0.621,
+      "mean AUC (5 emotions)": "0.662 [0.640, 0.691]",
+      "distress AUC": "0.600 [0.561, 0.645]"
+    },
+    {
+      "model": "ElderReact model (source stats)",
+      "age band": ">=50",
+      "clips": 1476,
+      "actors": 18,
+      "anger": 0.591,
+      "disgust": 0.6,
+      "fear": 0.662,
+      "happiness": 0.869,
+      "sadness": 0.649,
+      "mean AUC (5 emotions)": "0.674 [0.655, 0.696]",
+      "distress AUC": "0.621 [0.591, 0.654]"
+    },
+    {
+      "model": "ElderReact model (target stats)",
+      "age band": "all",
+      "clips": 7441,
+      "actors": 91,
+      "anger": 0.551,
+      "disgust": 0.541,
+      "fear": 0.668,
+      "happiness": 0.898,
+      "sadness": 0.711,
+      "mean AUC (5 emotions)": "0.674 [0.663, 0.685]",
+      "distress AUC": "0.639 [0.622, 0.656]"
+    },
+    {
+      "model": "ElderReact model (target stats)",
+      "age band": "<40",
+      "clips": 4659,
+      "actors": 57,
+      "anger": 0.539,
+      "disgust": 0.544,
+      "fear": 0.671,
+      "happiness": 0.912,
+      "sadness": 0.741,
+      "mean AUC (5 emotions)": "0.681 [0.669, 0.694]",
+      "distress AUC": "0.649 [0.628, 0.670]"
+    },
+    {
+      "model": "ElderReact model (target stats)",
+      "age band": "40-49",
+      "clips": 1306,
+      "actors": 16,
+      "anger": 0.58,
+      "disgust": 0.506,
+      "fear": 0.679,
+      "happiness": 0.893,
+      "sadness": 0.659,
+      "mean AUC (5 emotions)": "0.663 [0.638, 0.694]",
+      "distress AUC": "0.618 [0.581, 0.663]"
+    },
+    {
+      "model": "ElderReact model (target stats)",
+      "age band": ">=50",
+      "clips": 1476,
+      "actors": 18,
+      "anger": 0.555,
+      "disgust": 0.564,
+      "fear": 0.662,
+      "happiness": 0.861,
+      "sadness": 0.679,
+      "mean AUC (5 emotions)": "0.664 [0.642, 0.690]",
+      "distress AUC": "0.631 [0.604, 0.666]"
+    }
+  ]
+}

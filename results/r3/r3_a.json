@@ -1,0 +1,242 @@
+[
+  {
+    "lambda": 0.0001,
+    "method": "ERM",
+    "uar": 0.45688027495768574,
+    "acc": 0.4568,
+    "worst_group_acc": 0.3829787234042553,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 0.0001,
+    "method": "IW (group-balanced)",
+    "uar": 0.4571101950937209,
+    "acc": 0.4568,
+    "worst_group_acc": 0.32608695652173914,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.0001,
+    "method": "group DRO (C=0)",
+    "uar": 0.4285940973432807,
+    "acc": 0.4288,
+    "worst_group_acc": 0.3404255319148936,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 0.0001,
+    "method": "IW from DRO duals (C=0)",
+    "uar": 0.4285940973432807,
+    "acc": 0.4288,
+    "worst_group_acc": 0.3404255319148936,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 0.0001,
+    "method": "group DRO (C=1)",
+    "uar": 0.4305315660328024,
+    "acc": 0.4304,
+    "worst_group_acc": 0.3404255319148936,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 0.0001,
+    "method": "IW from DRO duals (C=1)",
+    "uar": 0.4305315660328024,
+    "acc": 0.4304,
+    "worst_group_acc": 0.3404255319148936,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 0.001,
+    "method": "ERM",
+    "uar": 0.45686724307004095,
+    "acc": 0.4568,
+    "worst_group_acc": 0.30434782608695654,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.001,
+    "method": "IW (group-balanced)",
+    "uar": 0.455064909545344,
+    "acc": 0.4552,
+    "worst_group_acc": 0.2826086956521739,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.001,
+    "method": "group DRO (C=0)",
+    "uar": 0.4366926996034137,
+    "acc": 0.4368,
+    "worst_group_acc": 0.2826086956521739,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.001,
+    "method": "IW from DRO duals (C=0)",
+    "uar": 0.4366926996034137,
+    "acc": 0.4368,
+    "worst_group_acc": 0.2826086956521739,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.001,
+    "method": "group DRO (C=1)",
+    "uar": 0.43491162999495786,
+    "acc": 0.4352,
+    "worst_group_acc": 0.32608695652173914,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.001,
+    "method": "IW from DRO duals (C=1)",
+    "uar": 0.43491162999495786,
+    "acc": 0.4352,
+    "worst_group_acc": 0.32608695652173914,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.01,
+    "method": "ERM",
+    "uar": 0.4617774939978683,
+    "acc": 0.4616,
+    "worst_group_acc": 0.30434782608695654,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.01,
+    "method": "IW (group-balanced)",
+    "uar": 0.4558056079005901,
+    "acc": 0.4552,
+    "worst_group_acc": 0.35294117647058826,
+    "worst_group": ">=50|video_degraded"
+  },
+  {
+    "lambda": 0.01,
+    "method": "group DRO (C=0)",
+    "uar": 0.4338933761595088,
+    "acc": 0.4344,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.01,
+    "method": "IW from DRO duals (C=0)",
+    "uar": 0.4338933761595088,
+    "acc": 0.4344,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.01,
+    "method": "group DRO (C=1)",
+    "uar": 0.4244718950670634,
+    "acc": 0.4248,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.01,
+    "method": "IW from DRO duals (C=1)",
+    "uar": 0.4244718950670634,
+    "acc": 0.4248,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.1,
+    "method": "ERM",
+    "uar": 0.44924819098492996,
+    "acc": 0.4496,
+    "worst_group_acc": 0.23404255319148937,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 0.1,
+    "method": "IW (group-balanced)",
+    "uar": 0.4352551222019852,
+    "acc": 0.436,
+    "worst_group_acc": 0.23404255319148937,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 0.1,
+    "method": "group DRO (C=0)",
+    "uar": 0.418894006050015,
+    "acc": 0.4224,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.1,
+    "method": "IW from DRO duals (C=0)",
+    "uar": 0.418894006050015,
+    "acc": 0.4224,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.1,
+    "method": "group DRO (C=1)",
+    "uar": 0.4131826553273492,
+    "acc": 0.416,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 0.1,
+    "method": "IW from DRO duals (C=1)",
+    "uar": 0.4131826553273492,
+    "acc": 0.416,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 1.0,
+    "method": "ERM",
+    "uar": 0.4002140679485688,
+    "acc": 0.4064,
+    "worst_group_acc": 0.23404255319148937,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 1.0,
+    "method": "IW (group-balanced)",
+    "uar": 0.3895975416161935,
+    "acc": 0.3952,
+    "worst_group_acc": 0.2127659574468085,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 1.0,
+    "method": "group DRO (C=0)",
+    "uar": 0.3661218583115509,
+    "acc": 0.3728,
+    "worst_group_acc": 0.2127659574468085,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 1.0,
+    "method": "IW from DRO duals (C=0)",
+    "uar": 0.3661218583115509,
+    "acc": 0.3728,
+    "worst_group_acc": 0.2127659574468085,
+    "worst_group": ">=50|audio_noisy"
+  },
+  {
+    "lambda": 1.0,
+    "method": "group DRO (C=1)",
+    "uar": 0.3802924566128098,
+    "acc": 0.3872,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  },
+  {
+    "lambda": 1.0,
+    "method": "IW from DRO duals (C=1)",
+    "uar": 0.3802924566128098,
+    "acc": 0.3872,
+    "worst_group_acc": 0.2608695652173913,
+    "worst_group": "40-49|audio_noisy"
+  }
+]
