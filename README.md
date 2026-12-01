@@ -1,6 +1,6 @@
 # emocare
 
-Emotion recognition for dementia care: a convex pipeline vs. a deep model.
+Emotion recognition for dementia care: comparison of a convex pipeline vs. a deep model.
 
 - **Convex:** P1 ridge softmax per modality → P2 temperature scaling → P3 quality-aware,
   group-robust fusion with a false-alarm constraint (cvxpy).
