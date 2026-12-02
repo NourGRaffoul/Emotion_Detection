@@ -6,7 +6,6 @@ build-backend = "setuptools.build_meta"
 name = "emocare"
 version = "0.1.0"
 description = "Emotion recognition for dementia care: convex robust fusion vs. deep learning"
-authors = [{}]
 requires-python = ">=3.10"
 dependencies = [
     "numpy>=1.24",

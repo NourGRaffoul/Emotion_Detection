@@ -18,7 +18,7 @@ from emocare.config import path
 from emocare.convex.data import assemble, load_features
 from emocare.convex.p2_calibration import fit_temperature
 from emocare.data.index import load_index
-from emocare.eval.metrics import ece, nll, np_threshold, summarize, uar
+from emocare.eval.metrics import fold_mean_auroc, fold_mean_ece, nll, np_threshold, summarize, uar
 from emocare.io import save_json
 from emocare.labels import classes, distress_mask
 
@@ -95,10 +95,12 @@ res = {}
 for n in names:
     res[n] = summarize(P[n], y, groups, K, nb, alarm=R[n] > 0, is_distress=dist, score=R[n])
     res[n]["uar_fold_std"] = float(np.std([uar(y[fold == k], P[n][fold == k].argmax(1), K) for k in range(n_folds)]))
-    res[n]["ece_fold_mean"] = float(np.mean([ece(P[n][fold == k], y[fold == k], nb) for k in range(n_folds)]))
+    res[n]["ece_fold_mean"] = fold_mean_ece(P[n], y, fold, nb)
     res[n]["nll_fold_mean"] = float(np.mean([nll(P[n][fold == k], y[fold == k]) for k in range(n_folds)]))
+    # PER-FOLD AUROC, AVERAGED: "DL" (r - tau) AND "DL (r > 0)" (r) RANK EACH FOLD IDENTICALLY
+    res[n]["auroc_fold_mean"] = fold_mean_auroc(dist, R[n], fold)
 cols = ["uar", "uar_fold_std", "worst_age_band_acc", "worst_condition_acc", "ece_fold_mean", "nll_fold_mean",
-        "far", "miss", "auroc"]
+        "far", "miss", "auroc_fold_mean"]
 md = (f"## P4 (frozen encoders + cross-modal fusion head), outer {n_folds}-fold actor CV, "
       f"{len(np.unique(actors))} actors, {len(y)} clips\n\n"
       + markdown_table([{"method": n, **{c: res[n][c] for c in cols}} for n in names], ["method", *cols]))

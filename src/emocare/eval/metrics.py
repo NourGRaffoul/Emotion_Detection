@@ -108,6 +108,24 @@ def summarize(probs, y, groups=None, K=None, n_bins=15, alarm=None, is_distress=
     return out
 
 
+# OUTER CV: PER-FOLD STATISTICS, AVERAGED
+def fold_mean_ece(probs, y, folds, n_bins: int = 15) -> float:
+    """ECE per outer fold, then averaged: pooling folds can cancel opposite miscalibrations."""
+    y, folds = np.asarray(y), np.asarray(folds)
+    return float(np.mean([ece(probs[folds == k], y[folds == k], n_bins) for k in np.unique(folds)]))
+
+
+def fold_mean_auroc(is_distress, score, folds) -> float:
+    """AUROC per outer fold, then averaged. Unlike the AUROC of the pooled scores, it does not depend
+    on per-fold offsets of the score (P3's c0, the NP threshold tau), which move the pooled ranking
+    without changing any fold's own ranking. Folds with a single class are skipped."""
+    from sklearn.metrics import roc_auc_score
+    is_distress, score, folds = np.asarray(is_distress, bool), np.asarray(score), np.asarray(folds)
+    vals = [roc_auc_score(is_distress[folds == k], score[folds == k]) for k in np.unique(folds)
+            if 0 < is_distress[folds == k].sum() < (folds == k).sum()]
+    return float(np.mean(vals)) if vals else float("nan")
+
+
 # UNCERTAINTY
 def cluster_bootstrap(stat_fn, clusters, B: int = 1000, seed: int = 0, level: float = 0.95) -> dict:
     """Percentile CIs by resampling *clusters* (actors) with replacement: clips of one actor
@@ -132,13 +150,15 @@ def _group_codes(groups, names=GROUP_PARTS) -> dict:
     return {nm: np.unique(parts[:, j], return_inverse=True)[1] for j, nm in enumerate(names[: parts.shape[1]])}
 
 
-def headline_stats(P, r, y, codes, is_distress, idx, K=None) -> dict:
+def headline_stats(P, r, y, codes, is_distress, idx, K=None, folds=None) -> dict:
     """The comparison metrics on a subset of clips (used inside the bootstrap).
-    `codes`: output of _group_codes for all clips."""
+    `codes`: output of _group_codes for all clips. With `folds` (outer CV), ECE is the mean of the
+    per-fold ECEs, matching the ece_fold_mean point estimates of the outer-CV tables."""
     y, is_distress = np.asarray(y)[idx], np.asarray(is_distress)[idx]
     pred = P[idx].argmax(1)
     correct = (pred == y).astype(float)
-    out = {"uar": uar(y, pred, K or P.shape[1]), "ece": ece(P[idx], y)}
+    e = ece(P[idx], y) if folds is None else fold_mean_ece(P[idx], y, np.asarray(folds)[idx])
+    out = {"uar": uar(y, pred, K or P.shape[1]), "ece": e}
     for nm, c in codes.items():
         ci = c[idx]
         n = np.bincount(ci)
@@ -152,14 +172,15 @@ def headline_stats(P, r, y, codes, is_distress, idx, K=None) -> dict:
 
 
 def bootstrap_methods(preds: dict, y, groups, is_distress, actors, reference: str | None = None,
-                      B: int = 1000, seed: int = 0) -> dict:
+                      B: int = 1000, seed: int = 0, folds=None) -> dict:
     """CIs for each method's headline stats, plus paired differences (method - reference)
-    computed on the same resampled actors. preds: name -> (P, r)."""
+    computed on the same resampled actors. preds: name -> (P, r). Pass `folds` for outer-CV
+    predictions (ECE becomes the mean over folds)."""
     codes = _group_codes(groups)
 
     def stat(idx):
         out = {}
-        per = {m: headline_stats(P, r, y, codes, is_distress, idx) for m, (P, r) in preds.items()}
+        per = {m: headline_stats(P, r, y, codes, is_distress, idx, folds=folds) for m, (P, r) in preds.items()}
         for m, d in per.items():
             for k, v in d.items():
                 out[f"{m}::{k}"] = v

@@ -8,6 +8,8 @@ and face crops under paths.crops/{prefix}{variant}/{clip_id}.npz (frames uint8 (
 """
 from __future__ import annotations
 
+import hashlib
+import json
 import logging
 import traceback
 from functools import lru_cache
@@ -184,6 +186,19 @@ def _archive_crops(crops_dir: Path, clip_ids, archive: Path) -> None:
     tmp.replace(archive)
 
 
+# INDEX COLUMNS THAT DECIDE A CLIP'S EXTRACTED OUTPUTS (IDENTITY + ASSIGNED CORRUPTION)
+_FINGERPRINT_COLS = ("clip_id", "condition", "avail_a", "avail_v", "a_noise", "a_snr_db", "v_kind",
+                     "v_severity", "corr_seed", "babble_ids")
+
+
+def _chunk_fingerprint(rows: list[dict], settings: dict) -> str:
+    """Hash of a chunk's clips, their assigned corruption and the extraction settings, stored in
+    the chunk's .done marker so a resume never reuses a chunk built from a different index."""
+    blob = json.dumps({"rows": [[str(r.get(c, "")) for c in _FINGERPRINT_COLS] for r in rows],
+                       "settings": settings}, sort_keys=True, default=str)
+    return hashlib.sha1(blob.encode()).hexdigest()
+
+
 def run_extraction(index: pd.DataFrame, cfg: dict, variants=("clean", "cond"), n_jobs: int = 1,
                    prefix: str = "", crops_variant: str = "cond", chunk_size: int = 100,
                    crops_archive: str | Path | None = None, wav_lookup: dict | None = None) -> None:
@@ -216,6 +231,23 @@ def run_extraction(index: pd.DataFrame, cfg: dict, variants=("clean", "cond"), n
     def done_marker(k):
         return parts / f"{tag}_chunk{k:04d}.done"
 
+    # STALE-CHUNK GUARD: A .done MARKER HOLDS THE FINGERPRINT OF WHAT IT WAS BUILT FROM
+    fc = cfg["features"]
+    settings = {"variants": list(variants), "audio_sets": clean_sets, "cond_sets": cond_sets,
+                "sample_rate": fc["sample_rate"], "quality": cfg["quality"],
+                "video": {k: fc["video"][k] for k in ("n_frames", "crop_size", "crop_margin")}}
+    fps = [_chunk_fingerprint(c, settings) for c in chunks]
+    marks = {k: done_marker(k).read_text().strip() for k in range(len(chunks)) if done_marker(k).exists()}
+    stale = [k for k, fp in marks.items() if fp and fp != fps[k]]
+    if stale:
+        raise RuntimeError(
+            f"{len(stale)} finished chunk(s) of '{tag}' (first: {stale[0]}) were built from a different index, "
+            f"chunk size or extraction settings. Delete {parts} (or those .done markers) and rerun.")
+    legacy = sum(1 for fp in marks.values() if not fp)
+    if legacy:
+        log.warning("%d finished chunks have an empty .done marker (older version): cannot verify they "
+                    "match the current index; assuming they do", legacy)
+
     todo = [k for k in range(len(chunks)) if not done_marker(k).exists()]
     log.info("%d clips in %d chunks; %d already done, %d to do (n_jobs=%d)",
              len(rows), len(chunks), len(chunks) - len(todo), len(todo), n_jobs)
@@ -230,7 +262,7 @@ def run_extraction(index: pd.DataFrame, cfg: dict, variants=("clean", "cond"), n
         if crops_dir is not None and crops_archive is not None:
             _archive_crops(crops_dir, [r["clip_id"] for r in chunks[k]],
                            crops_archive / f"{prefix}{crops_variant}_chunk{k:04d}.tar")
-        done_marker(k).touch()  # WRITTEN LAST: INTERRUPTED CHUNKS ARE REDONE
+        done_marker(k).write_text(fps[k])  # WRITTEN LAST: INTERRUPTED CHUNKS ARE REDONE
         n_err = sum(r[variants[0]]["error"] != "" for r in records)
         log.info("chunk %d saved (%d/%d this run, %d errors)", k, n, len(todo), n_err)
 
@@ -245,5 +277,8 @@ def run_extraction(index: pd.DataFrame, cfg: dict, variants=("clean", "cond"), n
             log.warning("table %s incomplete (%d chunks missing); not assembled", name, len(missing))
             continue
         df = pd.concat([pd.read_csv(f, dtype={"clip_id": str}) for f in files], ignore_index=True)
+        if df["clip_id"].tolist() != [str(r["clip_id"]) for r in rows]:  # PARTS FROM ANOTHER INDEX
+            raise RuntimeError(f"table {name}: chunk parts do not match the current clip list; "
+                               f"delete {parts} and rerun")
         save_table(df, fdir / name)
     log.info("final tables written to %s", fdir)

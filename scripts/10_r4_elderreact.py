@@ -44,13 +44,20 @@ def views(s):
     return {"audio": a.X, "video": v.X, "audio+video": np.hstack([a.X, v.X])}
 
 
+def zscore_impute(Xtr, *others, clip=10.0):
+    """z-score every column with train statistics of its *available* values, then a missing value -> 0
+    (= the train mean). Per column, so in the audio+video view a clip without video keeps its audio."""
+    mu, sd = np.nanmean(Xtr, axis=0), np.nanstd(Xtr, axis=0)
+    sd = np.where(sd > 1e-8, sd, 1.0)
+    return [np.nan_to_num(np.clip((X - mu) / sd, -clip, clip)) for X in (Xtr, *others)]
+
+
 # (A) WITHIN-DATASET BASELINES
 rows = []
 Ytr, Ycal, Yte = labels("train"), labels("cal"), labels("test")
 Vtr, Vcal, Vte = views("train"), views("cal"), views("test")
 for view in Vtr:
-    std = Standardizer().fit(np.nan_to_num(Vtr[view]))
-    Xtr, Xcal, Xte = (std.transform(np.nan_to_num(V[view])) for V in (Vtr, Vcal, Vte))
+    Xtr, Xcal, Xte = zscore_impute(Vtr[view], Vcal[view], Vte[view])
     for model in ("svm", "gbt"):
         for j, e in enumerate(emos):
             if len(np.unique(Ytr[:, j])) < 2:
@@ -110,6 +117,9 @@ if p3_path.exists():
     save_json(ext, out / "r4_external.json")
     cols = ["method", *[e for e in emos if e in classes(cfg)], "distress_auc", "alarm_rate"]
     md += "\n## (b) CREMA-D-trained convex pipeline on ElderReact test (AUC)\n\n" + markdown_table(ext, cols)
+    md += ("\nRead (b) against (a): ElderReact is hard even in-domain (mean AUC of the within-dataset baselines "
+           "above), and it is multi-label, while CREMA-D has one acted label per clip plus neutral, so the "
+           "distress target differs between the two datasets.\n")
 else:
     md += "\n(b) skipped: run scripts 03-05 first.\n"
 (out / "r4.md").write_text(md)

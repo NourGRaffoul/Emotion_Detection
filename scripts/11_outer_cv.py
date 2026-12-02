@@ -39,7 +39,7 @@ from emocare.convex.p3_fusion import P3Params, RobustFusion, select_gamma
 from emocare.convex.pipeline import fit_p1, fit_p2, fusion_data, logits_for
 from emocare.data.index import load_index
 from emocare.data.splits import outer_folds
-from emocare.eval.metrics import bootstrap_methods, ece, nll, summarize, uar
+from emocare.eval.metrics import bootstrap_methods, ece, fold_mean_auroc, fold_mean_ece, nll, summarize, uar
 from emocare.eval.plots import group_bars, tradeoff
 from emocare.io import save_json
 from emocare.labels import classes
@@ -172,10 +172,12 @@ for n in names:
     per_fold = [uar(y[fold == k], P[n][fold == k].argmax(1), K) for k in range(args.folds)]
     res[n]["uar_fold_mean"], res[n]["uar_fold_std"] = float(np.mean(per_fold)), float(np.std(per_fold))
     # ECE PER FOLD, THEN AVERAGED: POOLING FOLDS CAN CANCEL ERRORS
-    res[n]["ece_fold_mean"] = float(np.mean([ece(P[n][fold == k], y[fold == k], nb) for k in range(args.folds)]))
+    res[n]["ece_fold_mean"] = fold_mean_ece(P[n], y, fold, nb)
     res[n]["nll_fold_mean"] = float(np.mean([nll(P[n][fold == k], y[fold == k]) for k in range(args.folds)]))
+    # AUROC PER FOLD, THEN AVERAGED: THE POOLED AUROC MOVES WITH EACH FOLD'S OFFSET c0 AND TEMPERATURE
+    res[n]["auroc_fold_mean"] = fold_mean_auroc(dist, R[n], fold)
 cols = ["uar", "uar_fold_std", "worst_age_band_acc", "worst_condition_acc", "worst_group_acc", "ece_fold_mean",
-        "nll_fold_mean", "far", "miss", "auroc"]
+        "nll_fold_mean", "far", "miss", "auroc_fold_mean"]
 md = (f"## Outer {args.folds}-fold actor CV: pooled over {len(np.unique(actors))} actors, {len(y)} clips\n\n"
       + markdown_table([{"method": n, **{c: res[n][c] for c in cols}} for n in names], ["method", *cols]))
 for nm in ("age_band", "condition"):
@@ -211,11 +213,15 @@ if args.boot:
     sig = lambda lo, hi: " *" if lo > 0 or hi < 0 else ""  # noqa: E731
     for ref in ("product rule", "P3 (rho=0)"):
         ci = bootstrap_methods({n: (P[n], R[n]) for n in MAIN}, y, groups, dist, actors,
-                               reference=ref, B=args.boot, seed=cfg["seed"])
+                               reference=ref, B=args.boot, seed=cfg["seed"], folds=fold)
         if ref == "product rule":
             md += (f"\n## 95% CIs (actor bootstrap, {args.boot} resamples of {len(np.unique(actors))} actors)\n\n"
                    + markdown_table([{"method": n, **{s: f(*ci[f"{n}::{s}"]) for s in stats}} for n in MAIN],
-                                    ["method", *stats]))
+                                    ["method", *stats])
+                   + "\nECE: binned ECE is biased upward on small samples, and an actor resample keeps only ~63% "
+                     "distinct clips per fold, so the resampled fold-mean ECEs, and with them this CI, can lie above "
+                     "the ece_fold_mean point estimate. Compare methods with the paired differences below: both "
+                     "sides of a difference carry about the same bias.\n")
         md += (f"\n### Paired differences vs {ref} (* = CI excludes 0)\n\n"
                + markdown_table([{"difference": f"{n} - {ref}", **{s: f(*ci[f"{n} - {ref}::{s}"]) + sig(*ci[f"{n} - {ref}::{s}"])
                                                                    for s in stats}} for n in MAIN if n != ref],

@@ -3,13 +3,15 @@ rho sweep, calibration, plus the single-split age x condition heatmap.
 
 Drawn from the numbers reported in the result tables (sources below); if a run is redone, update the
 numbers here. Usage:  python scripts/18_story_figures.py [OUT_DIR]   (default results/story)
-Sources: outer_cv/pooled.md, outer_cv_hybrid_*/pooled.md, comparison/feature_sets.md, dl_outer
-(bootstrap CIs and fold temperatures), p1/p3/p3_results.json.
+Sources: outer_cv/pooled.md, outer_cv_hybrid_*/pooled.md, comparison/feature_sets.md,
+comparison/roc_convex_vs_dl.md (AUROC CIs), dl_outer (bootstrap CIs and fold temperatures),
+p1/p3/p3_results.json.
 """
 import json
 import os
 import sys
 
+import _common  # noqa: F401  (PUTS src/ ON sys.path, LIKE EVERY OTHER SCRIPT)
 from emocare.eval import story
 
 OUT = sys.argv[1] if len(sys.argv) > 1 else "results/story"
@@ -39,11 +41,11 @@ panels = {
         "deep model (attention head)": (0.6037, 0.545, 0.654),
         "product rule ": (0.6355, 0.576, 0.681), "P3 ": (0.6247, 0.556, 0.669),
         "product rule  ": (0.6904, 0.645, 0.721), "P3  ": (0.6850, 0.628, 0.717)},
-    "Distress AUROC": {
-        "product rule": (0.8476, 0.831, 0.864), "P3": (0.8465, 0.830, 0.862),
-        "deep model (attention head)": (0.8784, 0.860, 0.891),
-        "product rule ": (0.8904, None, None), "P3 ": (0.8897, None, None),
-        "product rule  ": (0.9115, None, None), "P3  ": (0.9092, None, None)},
+    "Distress AUROC": {  # MEAN OF THE PER-FOLD AUROCS (comparison/roc_convex_vs_dl.md, feature_sets.md)
+        "product rule": (0.8489, 0.833, 0.865), "P3": (0.8491, 0.833, 0.866),
+        "deep model (attention head)": (0.8792, 0.862, 0.894),
+        "product rule ": (0.8927, None, None), "P3 ": (0.8924, None, None),
+        "product rule  ": (0.9128, None, None), "P3  ": (0.9118, None, None)},
 }
 story.scoreboard(groups, panels, f"{OUT}/story_scoreboard.png", ref="deep model (attention head)")
 
@@ -82,10 +84,10 @@ story.condition_profile({f"{k} (product rule)" if k != "deep model" else "deep m
 
 # 4. ALARM TRADE-OFF
 story.alarm_tradeoff({
-    H: ((0.2422, 0.2285), (0.0829, 0.4819), 0.848),
-    D: ((0.1959, 0.1905), (0.0940, 0.3421), 0.890),
-    "deep model": ((0.2257, 0.1800), (0.1116, 0.3513), 0.878),
-    W: ((0.1821, 0.1653), (0.0973, 0.2831), 0.912),
+    H: ((0.2422, 0.2285), (0.0829, 0.4819), 0.849),
+    D: ((0.1959, 0.1905), (0.0940, 0.3421), 0.893),
+    "deep model": ((0.2257, 0.1800), (0.1116, 0.3513), 0.879),
+    W: ((0.1821, 0.1653), (0.0973, 0.2831), 0.913),
 }, f"{OUT}/story_alarm.png")
 
 # 5. RHO SWEEP

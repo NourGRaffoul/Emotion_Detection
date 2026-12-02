@@ -14,11 +14,10 @@ Paired actor-bootstrap 95% CIs (* = excludes 0). Missing runs are skipped.
 Writes results/comparison/feature_sets.md
 """
 import numpy as np
-from sklearn.metrics import roc_auc_score
 
 from _common import markdown_table, results_dir, setup
 
-from emocare.eval.metrics import bootstrap_methods, cluster_bootstrap, ece, nll, summarize, uar
+from emocare.eval.metrics import bootstrap_methods, cluster_bootstrap, fold_mean_auroc, fold_mean_ece, nll, summarize, uar
 from emocare.labels import classes
 
 RUNS = {"outer_cv": "eGeMAPS + blendshapes", "outer_cv_hybrid_wavlm": "WavLM + blendshapes",
@@ -69,12 +68,12 @@ for n in P:
     rows.append({"method": n, "uar": s["uar"],
                  "uar_fold_std": float(np.std([uar(y[fold == k], P[n][fold == k].argmax(1), K) for k in range(nf)])),
                  "worst_condition_acc": s["worst_condition_acc"], "worst_age_band_acc": s["worst_age_band_acc"],
-                 "ece_fold_mean": float(np.mean([ece(P[n][fold == k], y[fold == k], nb) for k in range(nf)])),
+                 "ece_fold_mean": fold_mean_ece(P[n], y, fold, nb),
                  "nll_fold_mean": float(np.mean([nll(P[n][fold == k], y[fold == k]) for k in range(nf)])),
-                 "far": s["far"], "miss": s["miss"], "auroc": s["auroc"],
+                 "far": s["far"], "miss": s["miss"], "auroc_fold_mean": fold_mean_auroc(dist, R[n], fold),
                  **{f"acc[{c}]": v for c, v in s["condition_acc"].items()}})
 cols = ["method", "uar", "uar_fold_std", "worst_condition_acc", "worst_age_band_acc", "ece_fold_mean",
-        "nll_fold_mean", "far", "miss", "auroc"]
+        "nll_fold_mean", "far", "miss", "auroc_fold_mean"]
 md = (f"## Convex chain on three feature sets vs the deep model (outer {nf}-fold actor CV, "
       f"{len(np.unique(actors))} actors, {len(y)} clips)\n\n" + markdown_table(rows, cols)
       + "\n### Accuracy per condition\n\n" + markdown_table(rows, ["method", *[c for c in rows[0] if c.startswith("acc[")]]))
@@ -95,8 +94,9 @@ if args.boot and pairs:
     diff_rows = []
     for a, b in pairs:
         ci = bootstrap_methods({b: (P[b], R[b]), a: (P[a], R[a])}, y, groups, dist, actors,
-                               reference=b, B=args.boot, seed=cfg["seed"])
-        auc = cluster_bootstrap(lambda idx: {"d": roc_auc_score(dist[idx], R[a][idx]) - roc_auc_score(dist[idx], R[b][idx])},
+                               reference=b, B=args.boot, seed=cfg["seed"], folds=fold)
+        auc = cluster_bootstrap(lambda idx: {"d": fold_mean_auroc(dist[idx], R[a][idx], fold[idx])
+                                             - fold_mean_auroc(dist[idx], R[b][idx], fold[idx])},
                                 actors, B=args.boot, seed=cfg["seed"])["d"]
         diff_rows.append({"difference": f"{a}  -  {b}", **{s: fmt(*ci[f"{a} - {b}::{s}"]) for s in stats},
                           "auroc": fmt(*auc)})

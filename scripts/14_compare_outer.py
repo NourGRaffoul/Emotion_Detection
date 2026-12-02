@@ -10,7 +10,7 @@ import numpy as np
 
 from _common import markdown_table, results_dir, setup
 
-from emocare.eval.metrics import bootstrap_methods, ece, nll, summarize, uar
+from emocare.eval.metrics import bootstrap_methods, fold_mean_auroc, fold_mean_ece, nll, summarize, uar
 from emocare.labels import classes
 
 
@@ -44,12 +44,12 @@ for n in P:
     rows.append({"method": n, "uar": s["uar"],
                  "uar_fold_std": float(np.std([uar(y[fold == k], P[n][fold == k].argmax(1), K) for k in range(nf)])),
                  "worst_age_band_acc": s["worst_age_band_acc"], "worst_condition_acc": s["worst_condition_acc"],
-                 "ece_fold_mean": float(np.mean([ece(P[n][fold == k], y[fold == k], nb) for k in range(nf)])),
+                 "ece_fold_mean": fold_mean_ece(P[n], y, fold, nb),
                  "nll_fold_mean": float(np.mean([nll(P[n][fold == k], y[fold == k]) for k in range(nf)])),
-                 "far": s["far"], "miss": s["miss"], "auroc": s["auroc"],
+                 "far": s["far"], "miss": s["miss"], "auroc_fold_mean": fold_mean_auroc(dist, R[n], fold),
                  **{f"acc[{c}]": v for c, v in s["condition_acc"].items()}})
 cols = ["method", "uar", "uar_fold_std", "worst_age_band_acc", "worst_condition_acc", "ece_fold_mean",
-        "nll_fold_mean", "far", "miss", "auroc"]
+        "nll_fold_mean", "far", "miss", "auroc_fold_mean"]
 md = (f"## Convex vs deep, outer {nf}-fold actor CV ({len(np.unique(actors))} actors, {len(y)} clips)\n\n"
       + markdown_table(rows, cols)
       + "\n### Accuracy per condition\n\n"
@@ -60,7 +60,7 @@ if args.boot:
     diff_rows = []
     for ref in ("product rule", "P3"):
         sub = {n: (P[n], R[n]) for n in (ref, "DL", "DL (r > 0)")}
-        ci = bootstrap_methods(sub, y, groups, dist, actors, reference=ref, B=args.boot, seed=cfg["seed"])
+        ci = bootstrap_methods(sub, y, groups, dist, actors, reference=ref, B=args.boot, seed=cfg["seed"], folds=fold)
         diff_rows += [{"difference": f"{n} - {ref}", **{s: f(*ci[f"{n} - {ref}::{s}"]) for s in stats}}
                       for n in ("DL", "DL (r > 0)")]
     md += (f"\n### Paired differences (actor bootstrap, {args.boot} resamples; * = CI excludes 0)\n\n"
