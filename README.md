@@ -31,4 +31,4 @@ Data are not included. Place CREMA-D in `data/raw/CREMA-D/` and ElderReact in `d
 | R4 ElderReact, both directions | `10_r4_elderreact`, `19_elderreact_to_cremad` |
 | Figures | `15_roc_compare`, `18_story_figures` |
 
-Results go to `results/`. `make_synthetic.py` builds a small synthetic set for smoke tests.
+Results go to `results/`.
